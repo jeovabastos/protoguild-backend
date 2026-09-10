@@ -8,8 +8,8 @@ import {
 } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import 'dotenv/config';
-import supabasePlugin from './plugins/supabase.ts';
-import { extractOpenGraph } from './utils/scrapper.ts';
+import supabasePlugin from './plugins/supabase.js';
+import { extractOpenGraph } from './utils/scrapper.js';
 
 export const app = Fastify().withTypeProvider<ZodTypeProvider>();
 
