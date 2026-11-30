@@ -11,19 +11,20 @@ declare module 'fastify' {
 
 async function supabasePlugin(fastify: FastifyInstance) {
   const supabaseUrl = process.env.SUPABASE_URL;
+  // IMPORTANTE: aqui deve ser a chave service_role (nunca a anon, nunca no front)
   const supabaseKey = process.env.SUPABASE_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
     throw new Error('SUPABASE_URL e SUPABASE_KEY são obrigatórias nas variáveis de ambiente.');
   }
 
-  const supabase = createClient(supabaseUrl, supabaseKey);
+  // No servidor não há sessão para guardar nem token para renovar
+  const supabase = createClient(supabaseUrl, supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
-  // Decora a instância do Fastify com o cliente do Supabase
   fastify.decorate('supabase', supabase);
 }
-
-// export default fp(supabasePlugin);
 
 // Extrai a função corretamente para compatibilidade ESM
 const plugin = typeof fp === 'function' ? fp(supabasePlugin) : (fp as any).default(supabasePlugin);
