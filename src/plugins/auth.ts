@@ -16,6 +16,7 @@ export interface AuthUser {
   avatarUrl: string | null;
   roles: Omit<RoleInfo, 'permissions'>[];
   permissions: string[];
+  subscriptionExpiresAt: string | null;
 }
 
 type AuthHook = (request: FastifyRequest, reply: FastifyReply) => Promise<unknown>;
@@ -95,6 +96,8 @@ async function authPlugin(fastify: FastifyInstance) {
       avatarUrl: profile?.avatar_url ?? null,
       roles: roles.map(({ permissions: _p, ...rest }) => rest),
       permissions,
+      subscriptionExpiresAt:
+        sub && new Date(sub.expires_at) > new Date() ? sub.expires_at : null,
     };
   }
 

@@ -7,6 +7,7 @@ import {
 } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import 'dotenv/config';
+import billingRoutes from './routes/billing.js';
 import supabasePlugin from './plugins/supabase.js';
 import authPlugin, { hasPermission } from './plugins/auth.js';
 import { extractOpenGraph } from './utils/scrapper.js';
@@ -19,6 +20,7 @@ app.setSerializerCompiler(serializerCompiler);
 app.register(cors, { origin: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] });
 app.register(supabasePlugin);
 app.register(authPlugin); // depende do supabasePlugin (registrado antes)
+app.register(billingRoutes);
 
 // Resolve o decorator no momento da requisição (o plugin ainda não carregou aqui)
 const requireUser: typeof app.requireUser = (request, reply) => app.requireUser(request, reply);
@@ -35,6 +37,7 @@ app.get('/api/me', { preHandler: requireUser }, async (request, reply) => {
     avatarUrl: user.avatarUrl,
     roles: user.roles,
     permissions: user.permissions,
+    subscriptionExpiresAt: user.subscriptionExpiresAt,
   });
 });
 
